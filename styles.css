@@ -66,6 +66,48 @@ dialog::backdrop { background: rgba(0,0,0,0.55); }
   .sales-layout { grid-template-columns: 1fr; }
 }
 
+/* --- Mobile Optimizations --- */
+@media (max-width: 600px) {
+  /* Header spacing */
+  .app-header { padding:14px; }
+  .app-header h1 { font-size:22px; }
+  .app-header .subtitle { font-size:13px; }
+
+  /* Navigation: wrap items to avoid truncation */
+  .app-nav {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 8px;
+    padding: 10px;
+  }
+  .nav-btn {
+    flex: 1 1 calc(50% - 8px);
+    white-space: nowrap;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  /* Layout headers and toolbars wrap nicely */
+  .view-header { flex-wrap: wrap; }
+  .toolbar { flex-wrap: wrap; }
+  .toolbar input, .toolbar select, .toolbar button { flex: 1 1 100%; }
+
+  /* Cards denser on small screens */
+  .cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+  /* Tables more compact */
+  th, td { padding: 8px; }
+  table { font-size: 14px; }
+
+  /* Dialog width already capped by vw; ensure controls stack */
+  .dialog-actions { flex-wrap: wrap; }
+}
+
+@media (max-width: 420px) {
+  /* On very small phones, stack nav buttons one per row */
+  .nav-btn { flex: 1 1 100%; }
+}
+
 /* --- Ticket styles --- */
 .ticket-root { width: 80mm; padding: 8px; font-family: monospace; color: #000; background: #fff; }
 .ticket-root h3 { margin: 8px 0 4px; text-align:center; }
