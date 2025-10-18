@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestión - Tienda de Ropa (Web)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Tienda de Ropa</h1>
+    <p class="subtitle">Sistema de Gestión (Web)</p>
+  </header>
+
+  <nav class="app-nav">
+    <button data-view="dashboard" class="nav-btn active">Dashboard</button>
+    <button data-view="productos" class="nav-btn">Productos</button>
+    <button data-view="ventas" class="nav-btn">Ventas</button>
+    <button data-view="clientes" class="nav-btn">Clientes</button>
+    <button data-view="reportes" class="nav-btn">Reportes</button>
+    <button data-view="config" class="nav-btn">Configuración</button>
+  </nav>
+
+  <main class="app-main">
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view visible">
+      <h2>Dashboard</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Productos</div>
+          <div class="card-value" id="dashProducts">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Clientes</div>
+          <div class="card-value" id="dashCustomers">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ventas del día</div>
+          <div class="card-value" id="dashSales">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ingresos del día</div>
+          <div class="card-value" id="dashRevenue">$0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Productos -->
+    <section id="view-productos" class="view">
+      <div class="view-header">
+        <h2>Productos</h2>
+        <button id="btnAddProduct" class="primary">+ Nuevo producto</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="productSearch" placeholder="Buscar por nombre o SKU..." />
+        <select id="productCategoryFilter">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+
+      <dialog id="dlgProduct">
+        <form id="formProduct" method="dialog">
+          <h3 id="dlgProductTitle">Nuevo producto</h3>
+          <input type="hidden" id="productId" />
+
+          <label>SKU
+            <input id="productSku" required />
+          </label>
+          <label>Nombre
+            <input id="productName" required />
+          </label>
+          <label>Categoría
+            <input id="productCategory" />
+          </label>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input id="productHasVariants" type="checkbox" />
+            <label for="productHasVariants" style="margin:0;">Tiene variantes (talle/color)</label>
+          </div>
+          <div id="basePriceStock">
+            <label>Precio
+              <input id="productPrice" type="number" step="0.01" min="0" required />
+            </label>
+            <label>Stock
+              <input id="productStock" type="number" step="1" min="0" required />
+            </label>
+          </div>
+
+          <div id="variantsSection" style="display:none;">
+            <div class="toolbar">
+              <button type="button" id="btnAddVariant">+ Agregar variante</button>
+            </div>
+            <div class="table-wrapper small">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Talle</th>
+                    <th>Color</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="variantTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="dialog-actions">
+            <button type="button" id="btnCancelProduct">Cancelar</button>
+            <button type="submit" class="primary">Guardar</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="dlgVariantChoose">
+        <form id="formVariantChoose" method="dialog">
+          <h3>Elegir variante</h3>
+          <input type="hidden" id="vcProductId" />
+          <label>Variante
+            <select id="vcVariantSelect"></select>
+          </label>
+          <div class="dialog-actions">
+            <button type="button" id="btnCancelVariantChoose">Cancelar</button>
+            <button type="submit" class="primary">Agregar</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- Ventas -->
+    <section id="view-ventas" class="view">
+      <div class="view-header">
+        <h2>Ventas</h2>
+      </div>
+
+      <div class="sales-layout">
+        <div class="sales-left">
+          <div class="toolbar">
+            <input type="text" id="salesProductSearch" placeholder="Buscar producto por nombre o SKU..." />
+          </div>
+          <div class="table-wrapper small">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nombre</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="salesProductList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sales-right">
+          <div class="toolbar">
+            <select id="salesCustomerSelect"></select>
+            <button id="btnAddCustomerQuick">+ Cliente</button>
+          </div>
+
+          <div class="table-wrapper small">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cant.</th>
+                  <th>Precio</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cartTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="cart-summary">
+            <div>
+              <label>Descuento (%)
+                <input id="discountPercent" type="number" step="1" min="0" max="100" value="0" />
+              </label>
+            </div>
+            <div class="totals">
+              <div><span>Subtotal:</span> <strong id="sumSubtotal">$0</strong></div>
+              <div><span>Descuento:</span> <strong id="sumDiscount">$0</strong></div>
+              <div><span>Total:</span> <strong id="sumTotal">$0</strong></div>
+            </div>
+            <div>
+              <button id="btnPrintLastTicket" title="Imprimir/Exportar el último ticket" disabled>Ticket último</button>
+              <button id="btnClearCart">Vaciar</button>
+              <button id="btnCheckout" class="primary">Finalizar venta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dialog id="dlgCustomerQuick">
+        <form id="formCustomerQuick" method="dialog">
+          <h3>Nuevo cliente</h3>
+          <label>Nombre
+            <input id="qCustomerName" required />
+          </label>
+          <label>Teléfono
+            <input id="qCustomerPhone" />
+          </label>
+          <label>Email
+            <input id="qCustomerEmail" type="email" />
+          </label>
+          <div class="dialog-actions">
+            <button type="button" id="btnCancelCustomerQuick">Cancelar</button>
+            <button type="submit" class="primary">Guardar</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- Clientes -->
+    <section id="view-clientes" class="view">
+      <div class="view-header">
+        <h2>Clientes</h2>
+        <button id="btnAddCustomer" class="primary">+ Nuevo cliente</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="customerSearch" placeholder="Buscar por nombre, teléfono o email..." />
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Email</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody"></tbody>
+        </table>
+      </div>
+
+      <dialog id="dlgCustomer">
+        <form id="formCustomer" method="dialog">
+          <h3 id="dlgCustomerTitle">Nuevo cliente</h3>
+          <input type="hidden" id="customerId" />
+          <label>Nombre
+            <input id="customerName" required />
+          </label>
+          <label>Teléfono
+            <input id="customerPhone" />
+          </label>
+          <label>Email
+            <input id="customerEmail" type="email" />
+          </label>
+          <div class="dialog-actions">
+            <button type="button" id="btnCancelCustomer">Cancelar</button>
+            <button type="submit" class="primary">Guardar</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- Reportes -->
+    <section id="view-reportes" class="view">
+      <div class="view-header">
+        <h2>Reportes</h2>
+      </div>
+
+      <div class="reports-filters">
+        <label>Desde
+          <input id="repFrom" type="date" />
+        </label>
+        <label>Hasta
+          <input id="repTo" type="date" />
+        </label>
+        <button id="btnRunReport">Calcular</button>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Ventas</div>
+          <div class="card-value" id="repSalesCount">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ingresos</div>
+          <div class="card-value" id="repRevenue">$0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Artículos vendidos</div>
+          <div class="card-value" id="repItems">0</div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="repSalesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Configuración -->
+    <section id="view-config" class="view">
+      <div class="view-header">
+        <h2>Configuración</h2>
+      </div>
+
+      <form id="formSettings" class="settings-form">
+        <label>Nombre de la tienda
+          <input id="setStoreName" placeholder="Tienda de Ropa" />
+        </label>
+        <label>Moneda (símbolo)
+          <input id="setCurrency" placeholder="$" maxlength="3" />
+        </label>
+        <label>Impuesto (%)
+          <input id="setTax" type="number" step="0.01" min="0" value="0" />
+        </label>
+        <button class="primary" type="submit">Guardar</button>
+      </form>
+
+      <hr style="border:0;border-top:1px solid #23283a;margin:16px 0;" />
+      <div class="settings-form">
+        <h3>Backup de datos</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnExportJSON">Exportar JSON (todo)</button>
+          <button id="btnExportCSVProducts">Exportar CSV Productos</button>
+          <button id="btnExportCSVCustomers">Exportar CSV Clientes</button>
+          <button id="btnExportCSVSales">Exportar CSV Ventas</button>
+        </div>
+        <label>Importar JSON (backup completo)
+          <input id="importJSONFile" type="file" accept="application/json,.json" />
+        </label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="btnImportJSON">Importar JSON</button>
+          <small style="color:#a8adbb;">Se te preguntará si querés reemplazar o fusionar.</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>Hecho con ❤ — Guardado local (tu navegador)</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
